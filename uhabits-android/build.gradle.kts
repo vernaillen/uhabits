@@ -17,6 +17,8 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.agp)
     alias(libs.plugins.kotlin.android)
@@ -39,6 +41,14 @@ kotlin {
     jvmToolchain(17)
 }
 
+// Fork: signing and sync settings come from local.properties (not in git),
+// with the original LOOP_* environment variables as fallback for signing.
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun localOrEnv(prop: String, env: String): String? = localProps.getProperty(prop) ?: System.getenv(env)
+
 android {
     namespace = "org.isoron.uhabits"
     compileSdk = 36
@@ -48,17 +58,20 @@ android {
         versionName = "2.3.2"
         minSdk = 28
         targetSdk = 36
-        applicationId = "org.isoron.uhabits"
+        applicationId = "dev.vernaillen.uhabits"
+        buildConfigField("String", "HABIT_SYNC_URL", "\"${localProps.getProperty("habitSync.url", "")}\"")
+        buildConfigField("String", "HABIT_SYNC_TOKEN", "\"${localProps.getProperty("habitSync.token", "")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
-        if (System.getenv("LOOP_KEY_ALIAS") != null) {
+        val keyStore = localOrEnv("loop.keyStore", "LOOP_KEY_STORE")
+        if (keyStore != null) {
             create("release") {
-                keyAlias = System.getenv("LOOP_KEY_ALIAS")
-                keyPassword = System.getenv("LOOP_KEY_PASSWORD")
-                storeFile = file(System.getenv("LOOP_KEY_STORE"))
-                storePassword = System.getenv("LOOP_STORE_PASSWORD")
+                keyAlias = localOrEnv("loop.keyAlias", "LOOP_KEY_ALIAS")
+                keyPassword = localOrEnv("loop.keyPassword", "LOOP_KEY_PASSWORD")
+                storeFile = file(keyStore)
+                storePassword = localOrEnv("loop.storePassword", "LOOP_STORE_PASSWORD")
             }
         }
     }

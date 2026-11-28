@@ -158,8 +158,10 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 
 **Blok 1 — Opzet (½ avond)**
 
-- [ ] Fork `iSoron/uhabits` naar een privé GitHub-repo, branch `wouter` vanaf de laatste release-tag
+- [x] Fork `iSoron/uhabits` naar een privé GitHub-repo, branch `wouter` vanaf de laatste release-tag (werkt op `feature/sync-dagscore` vanaf `v2.3.2`)
 - [ ] App-ID, naam en eigen keystore instellen; bouwen en installeren met `adb`
+  - [x] App-ID `dev.vernaillen.uhabits`, naam "Loop (W)", FileProvider-authority volgt de app-ID; ondertekening via `loop.keyStore`, `loop.keyAlias`, `loop.keyPassword`, `loop.storePassword` in `local.properties`
+  - [ ] Keystore aanmaken en installeren met `adb` (Wouter)
 - [ ] Back-up uit de F-Droid-Loop importeren in de fork
 
 **Blok 2 — Sync (1 avond)**

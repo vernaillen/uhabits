@@ -19,6 +19,7 @@ package org.isoron.uhabits.core.sync
 
 import org.isoron.uhabits.core.BaseUnitTest
 import org.isoron.uhabits.core.models.Entry
+import org.isoron.uhabits.core.models.Frequency
 import org.isoron.uhabits.core.models.Habit
 import org.isoron.uhabits.core.models.NumericalHabitType
 import org.junit.Test
@@ -74,9 +75,19 @@ class HabitSyncPayloadTest : BaseUnitTest() {
             "\"target_type\":\"AT_MOST\"," +
             "\"target_value\":2.0," +
             "\"notes\":\"ok\"," +
-            "\"recorded_at\":\"2026-11-27T07:52:10Z\"" +
+            "\"recorded_at\":\"2026-11-27T07:52:10Z\"," +
+            "\"frequency_numerator\":1," +
+            "\"frequency_denominator\":1" +
             "}"
         assertEquals(expected, json)
+    }
+
+    @Test
+    fun testFrequency() {
+        val habit = fixtures.createEmptyHabit()
+        habit.frequency = Frequency.THREE_TIMES_PER_WEEK
+        val json = payload(habit, Entry.YES_MANUAL).toJson()
+        assertTrue(json.endsWith(",\"frequency_numerator\":3,\"frequency_denominator\":7}"))
     }
 
     @Test

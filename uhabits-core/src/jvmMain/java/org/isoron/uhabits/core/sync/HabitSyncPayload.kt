@@ -29,6 +29,9 @@ import java.util.UUID
  * [value] is Loop's raw entry value: YES_MANUAL=2, YES_AUTO=1, NO=0, SKIP=3,
  * UNKNOWN=-1 (the check was cleared), and for numerical habits the amount
  * multiplied by 1000.
+ *
+ * The schedule is sent as [frequencyNumerator] times per [frequencyDenominator]
+ * days (1/1 = daily), so the server can tell daily from weekly habits.
  */
 data class HabitSyncPayload(
     val eventId: String,
@@ -41,7 +44,9 @@ data class HabitSyncPayload(
     val targetType: String,
     val targetValue: Double,
     val notes: String,
-    val recordedAt: String
+    val recordedAt: String,
+    val frequencyNumerator: Int,
+    val frequencyDenominator: Int
 ) {
     fun toJson(): String = buildString {
         append('{')
@@ -63,6 +68,8 @@ data class HabitSyncPayload(
         appendField("notes", notes)
         append(',')
         appendField("recorded_at", recordedAt)
+        append(",\"frequency_numerator\":").append(frequencyNumerator)
+        append(",\"frequency_denominator\":").append(frequencyDenominator)
         append('}')
     }
 
@@ -95,7 +102,9 @@ data class HabitSyncPayload(
                 targetType = habit.targetType.name,
                 targetValue = habit.targetValue,
                 notes = notes,
-                recordedAt = recordedAt.toString()
+                recordedAt = recordedAt.toString(),
+                frequencyNumerator = habit.frequency.numerator,
+                frequencyDenominator = habit.frequency.denominator
             )
         }
 

@@ -112,12 +112,15 @@ Het endpoint komt in de bestaande Health Hub (health.apps.vernaillen.dev), naast
   "target_type": "AT_LEAST",
   "target_value": 60,
   "notes": "",
-  "recorded_at": "2026-11-27T07:52:10Z"
+  "recorded_at": "2026-11-27T07:52:10Z",
+  "frequency_numerator": 1,
+  "frequency_denominator": 1
 }
 ```
 
 - Antwoord `200` ook als `event_id` al bekend is, zodat herhaalde pogingen geen fout geven.
 - Stuur `unit`, `target_type` en `target_value` mee: dan weet de server ook of een meetbare waarde het doel haalde.
+- Stuur ook het schema mee (`frequency_numerator` keer per `frequency_denominator` dagen, 1/1 = dagelijks): zonder dat kan de server een wekelijkse gewoonte niet van een dagelijkse onderscheiden.
 
 **Tabellen**
 
@@ -182,6 +185,8 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 **Blok 3 — Claude koppelen (½ avond)**
 
 - [ ] MCP-tools `habit_checks` en `habit_list` in de Health Hub
+  - [x] Gebouwd en getest (branch `feature/habit-tools` in `health-connect-mcp`); dagscore in `health_hub/aggregate/habit_score.py`
+  - [ ] Gemerged en uitgerold
 - [ ] Claude past het weekoverzicht aan om de vinkjes te gebruiken
 
 **Blok 4 — Dagoverzicht (1–2 avonden)**

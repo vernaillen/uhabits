@@ -21,6 +21,7 @@ import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.isoron.uhabits.BuildConfig
@@ -56,6 +57,13 @@ class SyncWorker(
             }
         } catch (e: IOException) {
             retryOrGiveUp(e.toString())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Not a network problem (e.g. a missing permission or a malformed URL):
+            // retrying will not help, but make sure it shows up under the HabitSync tag.
+            Log.e(TAG, "Sync failed, dropping event", e)
+            Result.failure()
         }
     }
 

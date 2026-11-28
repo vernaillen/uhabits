@@ -169,6 +169,7 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 - [x] Health Hub: tabellen + `POST /ingest/habits` met token (in `health-connect-mcp`, gemerged via PR #1 en uitgerold op 28/11/2026)
 - [x] Loop: `androidx.work` toevoegen, `HabitSyncListener` + `SyncWorker`, registratie in `HabitsApplication`
   - URL en token in `local.properties`: `habitSync.url` (volledige endpoint-URL) en `habitSync.token`; leeg = sync uit
+  - Loop vroeg geen internettoegang aan; de fork voegt `INTERNET` en `ACCESS_NETWORK_STATE` toe aan het manifest
   - `SyncWorker` gebruikt `HttpURLConnection` i.p.v. Ktor (Ktor 1.6.8 werd nergens gebruikt); 5xx/408/429/netwerkfout = opnieuw proberen (max. 15 keer), andere 4xx = laten vallen
   - `value` gaat ruw mee, ook `-1` (UNKNOWN) als een vinkje gewist werd: de server moet die dag dan leegmaken
 - [x] Instellingen: knop "Alles opnieuw syncen (30 dagen)"

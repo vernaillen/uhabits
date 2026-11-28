@@ -166,7 +166,7 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 
 **Blok 2 — Sync (1 avond)**
 
-- [x] Health Hub: tabellen + `POST /ingest/habits` met token (branch `feature/habits-ingest` in `health-connect-mcp`, nog niet uitgerold)
+- [x] Health Hub: tabellen + `POST /ingest/habits` met token (in `health-connect-mcp`, gemerged via PR #1 en uitgerold op 28/11/2026)
 - [x] Loop: `androidx.work` toevoegen, `HabitSyncListener` + `SyncWorker`, registratie in `HabitsApplication`
   - URL en token in `local.properties`: `habitSync.url` (volledige endpoint-URL) en `habitSync.token`; leeg = sync uit
   - `SyncWorker` gebruikt `HttpURLConnection` i.p.v. Ktor (Ktor 1.6.8 werd nergens gebruikt); 5xx/408/429/netwerkfout = opnieuw proberen (max. 15 keer), andere 4xx = laten vallen

@@ -175,6 +175,9 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 - [x] Instellingen: knop "Alles opnieuw syncen (30 dagen)"
   - Onder "Database"; stuurt de echt ingevoerde vinkjes (`originalEntries`), niet de door Loop berekende, zodat de server dezelfde gebeurtenissen krijgt als bij gewoon afvinken
 - [ ] Test: vinkje in app, melding én widget komen aan; vliegtuigmodus → later alsnog verstuurd
+  - [x] Opnieuw syncen vanuit de instellingen: 2 vinkjes aangekomen (28/11/2026)
+  - [ ] Vinkje in de app, in een melding en in een widget
+  - [ ] Vliegtuigmodus: vinkje wordt later alsnog verstuurd
 
 **Blok 3 — Claude koppelen (½ avond)**
 

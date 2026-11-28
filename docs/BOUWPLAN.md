@@ -184,9 +184,9 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 
 **Blok 3 — Claude koppelen (½ avond)**
 
-- [ ] MCP-tools `habit_checks` en `habit_list` in de Health Hub
+- [x] MCP-tools `habit_checks` en `habit_list` in de Health Hub
   - [x] Gebouwd en getest (branch `feature/habit-tools` in `health-connect-mcp`); dagscore in `health_hub/aggregate/habit_score.py`
-  - [ ] Gemerged en uitgerold
+  - [x] Gemerged via PR #2 en uitgerold op 28/11/2026
 - [ ] Claude past het weekoverzicht aan om de vinkjes te gebruiken
 
 **Blok 4 — Dagoverzicht (1–2 avonden)**

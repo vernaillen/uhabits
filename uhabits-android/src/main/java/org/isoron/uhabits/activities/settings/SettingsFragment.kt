@@ -29,6 +29,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
@@ -46,6 +47,7 @@ import org.isoron.uhabits.core.ui.NotificationTray
 import org.isoron.uhabits.core.utils.DateUtils.Companion.getLongWeekdayNames
 import org.isoron.uhabits.notifications.AndroidNotificationTray.Companion.createAndroidNotificationChannel
 import org.isoron.uhabits.notifications.RingtoneManager
+import org.isoron.uhabits.sync.HabitSyncListener
 import org.isoron.uhabits.utils.StyledResources
 import org.isoron.uhabits.utils.applyBottomInset
 import org.isoron.uhabits.utils.startActivitySafely
@@ -57,6 +59,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
     private var ringtoneManager: RingtoneManager? = null
     private lateinit var prefs: Preferences
     private var widgetUpdater: WidgetUpdater? = null
+    private var habitSyncListener: HabitSyncListener? = null
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -75,6 +78,7 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         if (appContext is HabitsApplication) {
             prefs = appContext.component.preferences
             widgetUpdater = appContext.component.widgetUpdater
+            habitSyncListener = appContext.component.habitSyncListener
         }
         setResultOnPreferenceClick("importData", RESULT_IMPORT_DATA)
         setResultOnPreferenceClick("exportCSV", RESULT_EXPORT_CSV)
@@ -120,6 +124,10 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
                 intent.putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
                 intent.putExtra(Settings.EXTRA_CHANNEL_ID, NotificationTray.REMINDERS_CHANNEL_ID)
                 startActivity(intent)
+                return true
+            }
+            "habitSyncResync" -> {
+                resyncHabits()
                 return true
             }
             "rateApp" -> {
@@ -168,6 +176,16 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
         updateWeekdayPreference()
     }
 
+    private fun resyncHabits() {
+        val listener = habitSyncListener ?: return
+        val msg = if (listener.isConfigured) {
+            getString(R.string.habit_sync_resync_queued, listener.resyncRecent(RESYNC_DAYS))
+        } else {
+            getString(R.string.habit_sync_not_configured)
+        }
+        Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+    }
+
     private fun setResultOnPreferenceClick(key: String, result: Int) {
         val pref = findPreference(key)
         pref.onPreferenceClickListener =
@@ -207,5 +225,6 @@ class SettingsFragment : PreferenceFragmentCompat(), OnSharedPreferenceChangeLis
 
     companion object {
         private const val RINGTONE_REQUEST_CODE = 1
+        private const val RESYNC_DAYS = 30
     }
 }

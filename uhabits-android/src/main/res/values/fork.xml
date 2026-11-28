@@ -2,4 +2,8 @@
 <!-- Strings added by the personal fork. Not translated on purpose. -->
 <resources>
     <string name="fork_app_name" translatable="false">Loop (W)</string>
+    <string name="habit_sync_resync" translatable="false">Alles opnieuw syncen (30 dagen)</string>
+    <string name="habit_sync_resync_summary" translatable="false">Stuurt alle vinkjes van de laatste 30 dagen opnieuw naar de Health Hub</string>
+    <string name="habit_sync_resync_queued" translatable="false">%d vinkjes in de wachtrij gezet</string>
+    <string name="habit_sync_not_configured" translatable="false">Sync is niet ingesteld (habitSync.url in local.properties)</string>
 </resources>

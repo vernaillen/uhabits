@@ -167,7 +167,10 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 **Blok 2 — Sync (1 avond)**
 
 - [ ] Health Hub: tabellen + `POST /api/habits/entries` met token
-- [ ] Loop: `androidx.work` toevoegen, `HabitSyncListener` + `SyncWorker`, registratie in `HabitsApplication`
+- [x] Loop: `androidx.work` toevoegen, `HabitSyncListener` + `SyncWorker`, registratie in `HabitsApplication`
+  - URL en token in `local.properties`: `habitSync.url` (volledige endpoint-URL) en `habitSync.token`; leeg = sync uit
+  - `SyncWorker` gebruikt `HttpURLConnection` i.p.v. Ktor (Ktor 1.6.8 werd nergens gebruikt); 5xx/408/429/netwerkfout = opnieuw proberen (max. 15 keer), andere 4xx = laten vallen
+  - `value` gaat ruw mee, ook `-1` (UNKNOWN) als een vinkje gewist werd: de server moet die dag dan leegmaken
 - [ ] Instellingen: knop "Alles opnieuw syncen (30 dagen)"
 - [ ] Test: vinkje in app, melding én widget komen aan; vliegtuigmodus → later alsnog verstuurd
 

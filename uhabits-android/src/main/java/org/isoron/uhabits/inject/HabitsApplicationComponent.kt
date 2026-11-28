@@ -37,6 +37,7 @@ import org.isoron.uhabits.intents.IntentFactory
 import org.isoron.uhabits.intents.IntentParser
 import org.isoron.uhabits.intents.PendingIntentFactory
 import org.isoron.uhabits.receivers.ReminderController
+import org.isoron.uhabits.sync.HabitSyncListener
 import org.isoron.uhabits.tasks.AndroidTaskRunner
 import org.isoron.uhabits.widgets.WidgetUpdater
 
@@ -50,6 +51,7 @@ interface HabitsApplicationComponent {
     val genericImporter: GenericImporter
     val habitCardListCache: HabitCardListCache
     val habitList: HabitList
+    val habitSyncListener: HabitSyncListener
     val intentFactory: IntentFactory
     val intentParser: IntentParser
     val logging: Logging

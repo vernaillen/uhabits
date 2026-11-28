@@ -11,6 +11,11 @@ pluginManagement {
     }
 }
 
+plugins {
+    // Downloads the JDK 17 toolchain when none is installed, so Gradle itself can run on a newer JDK.
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
+}
+
 include(":uhabits-android", ":uhabits-core")
 dependencyResolutionManagement {
     @Suppress("UnstableApiUsage")

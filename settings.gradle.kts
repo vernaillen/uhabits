@@ -12,7 +12,8 @@ pluginManagement {
 }
 
 plugins {
-    // Downloads the JDK 17 toolchain when none is installed, so Gradle itself can run on a newer JDK.
+    // Downloads the JDK 17 toolchain when none is installed. Gradle itself still
+    // needs JDK 17 to 23 to run, e.g. the one bundled with Android Studio.
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
 }
 

@@ -20,7 +20,7 @@ Een vinkje legt vijf stappen af, van je telefoon tot in het weekoverzicht:
 
 1. **Loop-fork op je Pixel:** je vinkt af in de app, in een melding of in een widget. Alle drie lopen via dezelfde `CreateRepetitionCommand`.
 2. **Outbox (WorkManager):** het vinkje gaat in een wachtrij die blijft bestaan als je offline bent, en wordt verstuurd zodra er netwerk is.
-3. **Health Hub-endpoint** `POST /api/habits/entries`: slaat het vinkje op, met één rij per gewoonte per dag (laatste waarde wint).
+3. **Health Hub-endpoint** `POST /ingest/habits`: slaat het vinkje op, met één rij per gewoonte per dag (laatste waarde wint).
 4. **MCP-tool** `habit_checks`: geeft per dag de status per gewoonte en de dagscore.
 5. **Claude:** leest de vinkjes in het weekoverzicht, zet ze in het logboek en legt ze naast Garmin en je dagscores.
 
@@ -96,9 +96,9 @@ class HabitSyncListener(
 
 ## Server: endpoint en datamodel
 
-Het endpoint komt in de bestaande Health Hub (health.apps.vernaillen.dev), naast de Health Connect-webhook die er al draait.
+Het endpoint komt in de bestaande Health Hub (health.apps.vernaillen.dev), naast de Health Connect-webhook die er al draait. De code staat in `~/git/health/health-connect-mcp` (Python 3.12, Starlette, SQLite) en draait daar als docker compose-container. Traefik op de Coolify-server stuurt alleen `/mcp` en `/ingest` door, daarom zit het endpoint onder `/ingest`.
 
-**`POST /api/habits/entries`** — beveiligd met een bearer-token (eigen token, los van de Health Connect-webhook).
+**`POST /ingest/habits`** (volledige URL `https://health.apps.vernaillen.dev/ingest/habits`) — beveiligd met een eigen bearer-token `HABITS_TOKEN`, los van de `DEVICE_TOKEN` van Health Connect. Zolang `HABITS_TOKEN` leeg is, antwoordt het endpoint `503` en blijft de app opnieuw proberen.
 
 ```json
 {
@@ -123,11 +123,11 @@ Het endpoint komt in de bestaande Health Hub (health.apps.vernaillen.dev), naast
 
 | Tabel | Kolommen | Sleutel |
 | --- | --- | --- |
-| `habit_entries` | `habit_uuid`, `date`, `value`, `numerical`, `notes`, `recorded_at`, `event_id` | uniek op (`habit_uuid`, `date`); nieuwste `recorded_at` wint |
-| `habits` | `habit_uuid`, `name`, `unit`, `target_type`, `target_value`, `last_seen` | `habit_uuid`; bijgewerkt bij elk binnenkomend vinkje |
-| `habit_events` | alle ruwe gebeurtenissen | `event_id`; voor controle en herstel |
+| `habit_entries` | `habit_uuid`, `local_date`, `value`, `notes`, `recorded_at`, `event_id` | uniek op (`habit_uuid`, `local_date`); nieuwste `recorded_at` wint, ongeacht de volgorde van aankomst |
+| `habits` | `habit_uuid`, `name`, `numerical`, `unit`, `target_type`, `target_value`, `last_seen` | `habit_uuid`; bijgewerkt bij elk nieuwer vinkje |
+| `habit_events` | elke gebeurtenis één keer, met `payload_id` naar de ruwe body in `raw_payloads` | `event_id`; herkent dubbels |
 
-Waarde omzetten: meetbaar → `value / 1000`; anders `2` = gedaan, `0` = niet gedaan, `3` = overgeslagen.
+`value` wordt ruw opgeslagen. Omzetten (bij de MCP-tools): meetbaar → `value / 1000`; anders `2` = gedaan, `1` = automatisch gedaan, `0` = niet gedaan, `3` = overgeslagen, `-1` = gewist (telt als geen vinkje).
 
 ## MCP-tool voor Claude
 
@@ -166,7 +166,7 @@ Vier blokken; na blok 2 werkt de sync al van begin tot eind.
 
 **Blok 2 — Sync (1 avond)**
 
-- [ ] Health Hub: tabellen + `POST /api/habits/entries` met token
+- [x] Health Hub: tabellen + `POST /ingest/habits` met token (branch `feature/habits-ingest` in `health-connect-mcp`, nog niet uitgerold)
 - [x] Loop: `androidx.work` toevoegen, `HabitSyncListener` + `SyncWorker`, registratie in `HabitsApplication`
   - URL en token in `local.properties`: `habitSync.url` (volledige endpoint-URL) en `habitSync.token`; leeg = sync uit
   - `SyncWorker` gebruikt `HttpURLConnection` i.p.v. Ktor (Ktor 1.6.8 werd nergens gebruikt); 5xx/408/429/netwerkfout = opnieuw proberen (max. 15 keer), andere 4xx = laten vallen
@@ -214,8 +214,8 @@ Toon eerst je plan en de bestanden die je wil aanraken, en wacht op mijn akkoord
 
 ## Open vragen
 
-- [ ] In welke taal en met welke database draait de Health Hub? Bepaalt hoe het endpoint en de tools eruitzien.
-- [ ] Mag de Health Hub een tweede token krijgen, of hergebruik je het bestaande schema voor de Health Connect-webhook?
+- [x] In welke taal en met welke database draait de Health Hub? Python 3.12 met Starlette en SQLite (`~/git/health/health-connect-mcp`).
+- [x] Mag de Health Hub een tweede token krijgen, of hergebruik je het bestaande schema voor de Health Connect-webhook? Eigen token `HABITS_TOKEN`: zit het in de APK en lekt het, dan kan iemand alleen nep-vinkjes sturen, geen gezondheidsdata.
 - [ ] Pixel met GrapheneOS al in gebruik, of eerst installeren op je huidige telefoon?
 - [ ] Welke gewoonten zet je erin? Ik kan een lijst opstellen op basis van het regulatieplan (uur, schema, doelwaarde).
 

@@ -24,7 +24,7 @@ import java.util.UUID
 
 /**
  * One check-off (or entered value) as sent to the Health Hub endpoint
- * `POST /api/habits/entries`. See docs/BOUWPLAN.md.
+ * `POST /ingest/habits`. See docs/BOUWPLAN.md.
  *
  * [value] is Loop's raw entry value: YES_MANUAL=2, YES_AUTO=1, NO=0, SKIP=3,
  * UNKNOWN=-1 (the check was cleared), and for numerical habits the amount
